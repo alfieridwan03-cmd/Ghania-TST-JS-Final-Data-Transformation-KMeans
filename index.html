@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Sheet 03 | Data Transformation dan K-Means Clustering</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--pale:#eff6ff;--ink:#172033;--muted:#64748b;--line:#dbe3ef;--bg:#f5f7fb;--green:#15803d;--amber:#b45309}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(125deg,#172554,#1d4ed8);color:#fff;padding:42px 22px 35px}.hero,.layout{max-width:1180px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.75rem;font-weight:700;color:#bfdbfe}h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.12;margin:10px 0 14px}.hero p{max-width:850px;color:#dbeafe;margin:0}.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.pill,.tag{background:#eaf1ff;color:#1e40af;border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:650}
+.layout{padding:25px 18px 60px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px}nav{position:sticky;top:14px;align-self:start;background:white;border:1px solid var(--line);border-radius:15px;padding:15px}nav b{display:block;color:var(--navy);margin-bottom:8px}nav a{display:block;text-decoration:none;color:#475569;padding:6px 8px;border-radius:7px;font-size:.9rem}nav a:hover{background:var(--pale);color:var(--blue)}main{min-width:0}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:23px;margin-bottom:18px;box-shadow:0 5px 18px #0f172a08}h2{color:var(--navy);font-size:1.5rem;line-height:1.25;margin:0 0 12px}h3{color:var(--navy);font-size:1.1rem;margin:19px 0 7px}p{margin:8px 0 12px}.small,.muted{color:var(--muted)}.small{font-size:.88rem}
+.note{background:var(--pale);border-left:4px solid var(--blue);padding:12px 14px;border-radius:0 8px 8px 0;margin:12px 0}.warn{background:#fffbeb;border-color:#d97706}.good{background:#f0fdf4;border-color:#16a34a}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.92rem}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}th{background:#f1f5f9}
+.step{border:1px solid var(--line);border-radius:12px;margin:11px 0;overflow:hidden}.step summary{cursor:pointer;list-style:none;background:#f8fafc;padding:14px 16px;color:var(--navy);font-weight:700}.step summary::-webkit-details-marker{display:none}.step summary:after{content:"＋";float:right;color:var(--blue)}.step[open] summary:after{content:"−"}.stepbody{padding:3px 16px 16px}
+pre{background:#101827;color:#e2e8f0;border-radius:10px;padding:14px;overflow:auto;white-space:pre;line-height:1.55;font-size:.88rem}.codehead{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.copy,button{border:0;border-radius:8px;padding:9px 13px;background:var(--blue);color:white;font-weight:650;cursor:pointer}.copy{border:1px solid #64748b;background:#263449;padding:5px 10px}.secondary{background:#e2e8f0;color:#1e293b}
+.progress{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin:9px 0}.progress div{height:100%;width:0;background:#2563eb}.checkrow{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #edf1f6}.checkrow input{margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.metric{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:13px}.metric strong{display:block;font-size:1.6rem;color:var(--navy)}
+.quizq{padding:13px 0;border-bottom:1px solid var(--line)}.quizq label{display:block;margin:5px 0}.feedback{font-weight:650;font-size:.9rem;margin-top:5px}textarea,input[type=text]{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}
+canvas{width:100%;max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}.control{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}.control input{accent-color:#2563eb}
+footer{text-align:center;color:var(--muted);padding:22px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}nav{position:static}nav .links{display:grid;grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+@media print{body{background:white}.layout{display:block}nav,button,.copy{display:none!important}.card{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="hero"><div class="eyebrow">Job Sheet Praktikum • Materi terakhir</div>
+<h1>Data Transformation dan K-Means Clustering</h1>
+<p>Melanjutkan proses analisis data: mengubah kategori menjadi angka, membangun model pengelompokan siswa, membaca anggota cluster, memahami centroid, dan menampilkan hasil dalam scatter plot.</p>
+<div class="pills"><span class="pill">Data Transformation</span><span class="pill">Machine Learning</span><span class="pill">K-Means</span><span class="pill">Visualisasi</span><span class="pill">LKPD interaktif</span></div></div></header>
+<div class="layout">
+<nav><b>Daftar isi</b><div class="links"><a href="#tujuan">Tujuan & persiapan</a><a href="#konsep">Konsep dasar</a><a href="#transform">Praktikum 1: Transformasi</a><a href="#kmeans">Praktikum 2: K-Means</a><a href="#simulasi">Simulasi cluster</a><a href="#kode">Kode lengkap</a><a href="#lkpd">LKPD interaktif</a><a href="#laporan">Laporan praktikum</a><a href="#refleksi">Refleksi & penutup</a></div><p class="small" style="margin:14px 0 4px">Kemajuan praktik</p><div class="progress"><div id="bar"></div></div><span id="progressText" class="small">0 dari 15 langkah selesai</span></nav>
+<main>
+<section class="card" id="tujuan"><h2>A. Tujuan praktikum</h2><p>Setelah menyelesaikan job sheet ini, siswa diharapkan mampu:</p><ol><li>Menjelaskan alasan data kategori diubah menjadi angka.</li><li>Melakukan pemetaan kategori menggunakan <code>map()</code>.</li><li>Mengenali library Pandas, Matplotlib, dan Scikit-Learn.</li><li>Memilih atribut untuk proses clustering.</li><li>Membuat dan melatih model K-Means dengan tiga cluster.</li><li>Menambahkan label cluster ke dataset.</li><li>Membaca jumlah anggota dan titik pusat cluster.</li><li>Membuat serta membaca scatter plot hasil clustering.</li></ol>
+<h3>Persiapan</h3><ol><li>Buka <a href="https://colab.research.google.com/" target="_blank" rel="noopener">Google Colab</a> dan buat notebook baru.</li><li>Siapkan file CSV dari guru.</li><li>Jalankan setiap cell secara berurutan.</li><li>Catat hasil yang muncul karena hasil cluster dapat bergantung pada dataset.</li></ol>
+<div class="note warn"><b>Perhatikan nama file dan kolom:</b> dokumen Transformasi Data menggunakan <code>contoh(4).csv</code>, sedangkan dokumen K-Means menggunakan <code>contoh.csv</code>. Nama kolom transformasi pada sumber adalah <code>extracurricular_participation</code>, sedangkan materi sebelumnya pernah memakai <code>extracurricular</code>. Pastikan nama file dan kolom pada kode sama persis dengan dataset yang diberikan guru. Jangan mengganti nama kolom tanpa memeriksa dataset.</div>
+</section>
+<section class="card" id="konsep"><h2>B. Konsep dasar sebelum praktik</h2>
+<table><tr><th>Istilah</th><th>Arti sederhana</th></tr><tr><td>Data Transformation</td><td>Mengubah bentuk atau representasi data agar lebih siap digunakan dalam analisis atau pemodelan.</td></tr><tr><td>Mapping</td><td>Memetakan nilai kategori menjadi nilai lain, misalnya Male menjadi 1.</td></tr><tr><td>Machine Learning</td><td>Metode yang membuat komputer mempelajari pola dari data.</td></tr><tr><td>Clustering</td><td>Mengelompokkan data yang memiliki kemiripan karakteristik.</td></tr><tr><td>K-Means</td><td>Algoritma clustering yang membagi data ke sejumlah kelompok berdasarkan kedekatan terhadap pusat cluster.</td></tr><tr><td>Feature / atribut</td><td>Kolom informasi yang digunakan sebagai masukan model.</td></tr><tr><td>Centroid</td><td>Titik pusat suatu cluster, dihitung dari rata-rata nilai anggota cluster pada tiap fitur.</td></tr><tr><td>Scatter plot</td><td>Grafik titik yang memperlihatkan posisi data berdasarkan dua atribut.</td></tr></table>
+<div class="grid"><div class="metric"><strong>Pandas (pd)</strong><span>Membaca dan mengolah data.</span></div><div class="metric"><strong>Matplotlib (plt)</strong><span>Membuat grafik.</span></div><div class="metric"><strong>Scikit-Learn</strong><span>Library untuk machine learning.</span></div><div class="metric"><strong>KMeans</strong><span>Algoritma untuk mengelompokkan data.</span></div></div>
+<div class="note"><b>Contoh sederhana:</b> siswa dengan jam belajar dan nilai yang mirip dapat berada dalam kelompok yang sama. Cluster adalah kelompok yang ditemukan oleh algoritma, bukan kategori yang sudah ditentukan guru sejak awal.</div>
+</section>
+<section class="card" id="transform"><h2>C. Praktikum 1: Data Transformation</h2><p>Materi sumber mengubah tiga kolom kategori menjadi angka: gender, parent_education, dan extracurricular_participation. Tujuannya agar representasi data lebih mudah diproses oleh algoritma data mining.</p>
+<div id="transformSteps"></div>
+<div class="note warn"><b>Hal yang perlu dipahami:</b> angka hasil mapping adalah kode kategori, bukan otomatis ukuran atau peringkat. Misalnya Male = 1 dan Female = 0 tidak berarti Male “lebih besar” daripada Female. Begitu pula urutan angka pendidikan dalam materi adalah pemetaan kategori yang ditentukan sumber.</div>
+</section>
+<section class="card" id="kmeans"><h2>D. Praktikum 2: K-Means Clustering</h2><p>Bagian ini mengikuti urutan dalam PDF K-Means: import library, membaca dataset, memilih atribut, membuat dan melatih model, menambahkan hasil cluster, menghitung anggota, membaca centroid, dan membuat visualisasi.</p>
+<div id="kmeansSteps"></div>
+</section>
+<section class="card" id="simulasi"><h2>E. Simulasi konsep K-Means</h2><p>Gunakan contoh lima siswa berikut untuk melihat bagaimana data dikelompokkan berdasarkan jam belajar dan nilai. Simulasi visual ini hanya ilustrasi konsep; hasil model sesungguhnya diperoleh dengan menjalankan K-Means di Google Colab.</p>
+<table><tr><th>Siswa</th><th>Jam belajar</th><th>Nilai</th></tr><tr><td>A</td><td>2</td><td>50</td></tr><tr><td>B</td><td>3</td><td>55</td></tr><tr><td>C</td><td>5</td><td>70</td></tr><tr><td>D</td><td>8</td><td>90</td></tr><tr><td>E</td><td>9</td><td>95</td></tr></table>
+<div class="control"><label for="kValue"><b>Jumlah cluster (K):</b></label><input type="range" min="2" max="3" value="3" id="kValue"><strong id="kLabel">3</strong><button class="secondary" onclick="drawDemo()">Tampilkan simulasi</button></div>
+<canvas id="plot" width="760" height="390" aria-label="Scatter plot ilustrasi data siswa"></canvas>
+<p class="small" id="demoText">Ilustrasi pembagian tiga kelompok berdasarkan kedekatan titik. Nomor cluster hanya label kelompok.</p>
+<div class="note">Pada PDF halaman 5–6, contoh interpretasi menempatkan siswa D dan E pada satu kelompok, C pada kelompok lain, serta A dan B pada kelompok lainnya. Nomor cluster dapat berbeda antarproses; yang penting adalah anggota dan karakteristik kelompoknya.</div>
+</section>
+<section class="card" id="kode"><h2>F. Kumpulan kode praktikum</h2><h3>1. Kode Data Transformation</h3><p>Gunakan file sesuai materi transformasi. Berikut satu rangkaian kode lengkap berdasarkan dokumen.</p>
+<div class="codehead"><b>Python • Transformation</b><button class="copy" onclick="copyCode('transformCode',this)">Salin kode</button></div>
+<pre id="transformCode">import pandas as pd
+
+# Membaca file CSV
+df = pd.read_csv('contoh(4).csv')
+
+# Melihat data sebelum transformasi
+print("Data Sebelum Transformasi")
+display(df.head())
+
+# Mengubah gender menjadi angka
+# Male = 1, Female = 0
+df['gender'] = df['gender'].map({
+    'Male': 1,
+    'Female': 0
+})
+
+# Mengubah parent_education menjadi angka
+df['parent_education'] = df['parent_education'].map({
+    'High School': 0,
+    'Bachelor': 1,
+    'Master': 2,
+    'PhD': 3
+})
+
+# Mengubah extracurricular_participation
+# Yes = 1, No = 0
+df['extracurricular_participation'] = df[
+    'extracurricular_participation'
+].map({
+    'Yes': 1,
+    'No': 0
+})
+
+# Melihat data setelah transformasi
+print("Data Setelah Transformasi")
+display(df.head())
+
+# Melihat tipe data
+print("Tipe Data Setelah Transformasi")
+print(df.dtypes)</pre>
+<h3>2. Kode K-Means Clustering</h3>
+<div class="codehead"><b>Python • K-Means</b><button class="copy" onclick="copyCode('kmeansCode',this)">Salin kode</button></div>
+<pre id="kmeansCode">import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+
+# Membaca dataset
+df = pd.read_csv('contoh.csv')
+
+# Memilih atribut yang digunakan
+X = df[['study_hours_per_week', 'final_score']]
+
+# Membuat model K-Means dengan 3 cluster
+kmeans = KMeans(n_clusters=3, random_state=42)
+
+# Melatih model menggunakan atribut X
+kmeans.fit(X)
+
+# Menambahkan label cluster ke dataset
+df['Cluster'] = kmeans.labels_
+
+# Menampilkan hasil clustering
+print(df.head())
+
+# Menghitung jumlah anggota setiap cluster
+print("Jumlah anggota setiap cluster:")
+print(df['Cluster'].value_counts())
+
+# Menampilkan titik pusat (centroid)
+print("Centroid Cluster:")
+print(kmeans.cluster_centers_)
+
+# Membuat scatter plot
+plt.figure(figsize=(8,6))
+plt.scatter(
+    X['study_hours_per_week'],
+    X['final_score'],
+    c=df['Cluster']
+)
+
+plt.xlabel('Study Hours Per Week')
+plt.ylabel('Final Score')
+plt.title('Hasil Clustering Siswa')
+plt.show()</pre>
+<div class="note warn"><b>Catatan teknis untuk guru:</b> contoh di atas mengikuti alur sumber. K-Means menggunakan jarak sehingga perbedaan skala antarfitur dapat memengaruhi hasil. Materi sumber belum membahas standardisasi fitur; untuk praktikum ini ikuti alur yang diajarkan terlebih dahulu, lalu standardisasi dapat menjadi pengayaan pada pembelajaran berikutnya.</div>
+</section>
+<section class="card" id="lkpd"><h2>G. LKPD interaktif</h2><p>Pilih satu jawaban untuk setiap pertanyaan. Tekan Periksa Jawaban untuk melihat skor dan penjelasan.</p><div id="quiz"></div><button onclick="checkQuiz()">Periksa Jawaban</button> <button class="secondary" onclick="resetQuiz()">Ulangi</button><div id="score" style="margin-top:12px;font-weight:700"></div>
+<h3>Pertanyaan refleksi</h3><textarea id="reflection" rows="3" placeholder="Menurutmu, apa manfaat mengelompokkan siswa berdasarkan kemiripan jam belajar dan nilai?"></textarea></section>
+<section class="card" id="laporan"><h2>H. Format laporan praktikum</h2><p>Isi berdasarkan hasil yang benar-benar muncul di Google Colab. Jangan menyalin label cluster atau jumlah anggota dari contoh jika hasil dataset berbeda.</p>
+<table><tr><th>Komponen laporan</th><th>Hasil pengamatan</th></tr>
+<tr><td>Nama file dataset</td><td><input id="r1" type="text" placeholder="Nama file..."></td></tr>
+<tr><td>Kolom yang ditransformasikan</td><td><input id="r2" type="text" placeholder="Contoh: gender, parent_education..."></td></tr>
+<tr><td>Contoh perubahan kategori menjadi angka</td><td><input id="r3" type="text" placeholder="Contoh: Male menjadi 1..."></td></tr>
+<tr><td>Atribut untuk K-Means</td><td><input id="r4" type="text" placeholder="study_hours_per_week dan final_score"></td></tr>
+<tr><td>Jumlah cluster yang digunakan</td><td><input id="r5" type="text" placeholder="Contoh: 3"></td></tr>
+<tr><td>Jumlah anggota setiap cluster</td><td><input id="r6" type="text" placeholder="Tuliskan hasil value_counts()..."></td></tr>
+<tr><td>Koordinat centroid</td><td><input id="r7" type="text" placeholder="Salin hasil cluster_centers_..."></td></tr>
+<tr><td>Pola yang terlihat pada grafik</td><td><input id="r8" type="text" placeholder="Jelaskan sebaran titik..."></td></tr></table>
+<h3>Kesimpulan praktikum</h3><textarea id="conclusion" rows="5" placeholder="Jelaskan proses transformasi, atribut yang digunakan, hasil pengelompokan, dan interpretasi sederhana..."></textarea><p><button onclick="copyReport()">Salin laporan</button></p>
+</section>
+<section class="card" id="refleksi"><h2>I. Refleksi dan penutup</h2><p>Rangkaian pembelajaran analisis data yang telah dipelajari:</p><ol><li><b>Data Inspection:</b> mengenali isi dan struktur dataset.</li><li><b>Data Cleaning:</b> memeriksa serta menangani data bermasalah.</li><li><b>Data Selection:</b> memilih atribut dan baris yang relevan.</li><li><b>Data Transformation:</b> mengubah representasi data agar siap diproses.</li><li><b>Clustering dengan K-Means:</b> mengelompokkan data berdasarkan kemiripan.</li><li><b>Visualisasi dan interpretasi:</b> membaca pola dari grafik dan hasil cluster.</li></ol>
+<div class="note good"><b>Pesan akhir untuk siswa:</b> komputer menghasilkan kelompok berdasarkan pola angka yang diberikan. Tugas seorang analis adalah memeriksa hasilnya, memahami karakteristik setiap kelompok, dan menjelaskan temuan dengan hati-hati. Cluster 0, 1, dan 2 hanyalah label, bukan peringkat terbaik atau terburuk.</div>
+<h3>Usulan pembagian waktu (4 JP / 180 menit)</h3><table><tr><th>Kegiatan</th><th>Waktu</th></tr><tr><td>Review materi sebelumnya dan pengantar transformasi</td><td>15 menit</td></tr><tr><td>Praktik Data Transformation</td><td>35 menit</td></tr><tr><td>Pengenalan library dan konsep K-Means</td><td>20 menit</td></tr><tr><td>Memilih atribut, membuat dan melatih model</td><td>35 menit</td></tr><tr><td>Membaca label, jumlah anggota, dan centroid</td><td>25 menit</td></tr><tr><td>Membuat scatter plot dan interpretasi</td><td>25 menit</td></tr><tr><td>LKPD, laporan, dan diskusi</td><td>25 menit</td></tr><tr><th>Total</th><th>180 menit</th></tr></table>
+</section>
+</main></div><footer>Job Sheet Interaktif 03 • Data Transformation dan K-Means Clustering</footer>
+<script>
+const trans=[
+["Membaca library dan dataset","Menyiapkan Pandas dan membaca file CSV yang akan ditransformasikan.","import pandas as pd\\ndf = pd.read_csv('contoh(4).csv')\\ndisplay(df.head())","import pandas as pd memanggil Pandas. read_csv() membaca file dan menyimpan tabel ke variabel df. head() menampilkan lima baris awal.","Nama file pada dokumen transformasi adalah contoh(4).csv. Pastikan nama file sama dengan yang diunggah."],
+["Melihat data sebelum transformasi","Menyimpan gambaran kondisi awal agar dapat dibandingkan dengan hasil setelah transformasi.","print('Data Sebelum Transformasi')\\ndisplay(df.head())","display() menampilkan DataFrame dalam bentuk tabel. Pada tahap ini, kategori masih terlihat sebagai teks seperti Male, Female, Bachelor, atau Yes.","Catat beberapa nilai kategori sebelum diubah."],
+["Transformasi kolom gender","Mengubah kategori Male menjadi 1 dan Female menjadi 0.","df['gender'] = df['gender'].map({'Male': 1, 'Female': 0})","map() mencocokkan nilai yang ada di kolom dengan pasangan nilai pengganti pada dictionary. Nilai Male dipetakan menjadi 1 dan Female menjadi 0.","Periksa ejaan dan kapitalisasi. Nilai yang tidak cocok dengan pasangan mapping dapat berubah menjadi NaN."],
+["Transformasi parent_education","Mengubah kategori pendidikan orang tua menjadi kode angka sesuai tabel pemetaan pada materi.","df['parent_education'] = df['parent_education'].map({'High School': 0, 'Bachelor': 1, 'Master': 2, 'PhD': 3})","High School menjadi 0, Bachelor menjadi 1, Master menjadi 2, dan PhD menjadi 3. Dictionary menyatakan pasangan nilai lama dan nilai baru.","Pastikan semua kategori pada file tercantum dalam mapping. Jika ada kategori lain, hasilnya dapat menjadi NaN."],
+["Transformasi extracurricular_participation","Mengubah kategori Yes menjadi 1 dan No menjadi 0.","df['extracurricular_participation'] = df['extracurricular_participation'].map({'Yes': 1, 'No': 0})","Kolom partisipasi ekstrakurikuler diubah menjadi nilai biner. 1 mewakili Yes dan 0 mewakili No.","Nama kolom ini harus sama persis dengan dataset. Materi sebelumnya juga pernah menggunakan nama extracurricular; jangan tertukar."],
+["Memeriksa hasil dan tipe data","Melihat perubahan isi kolom dan tipe data setelah transformasi.","display(df.head())\\nprint(df.dtypes)","head() memperlihatkan contoh data setelah perubahan. dtypes menampilkan tipe data setiap kolom, sehingga siswa dapat memeriksa apakah kolom hasil mapping menjadi numerik.","Bandingkan tampilan sebelum dan sesudah. Transformasi tidak menambah jumlah baris; yang berubah adalah representasi nilai pada kolom."]
+];
+const km=[
+["Import library","Memanggil alat untuk mengolah data, membuat grafik, dan menjalankan algoritma K-Means.","import pandas as pd\\nimport matplotlib.pyplot as plt\\nfrom sklearn.cluster import KMeans","Pandas (pd) membaca dan mengolah tabel. Matplotlib (plt) membuat grafik. KMeans dipanggil dari Scikit-Learn untuk mengelompokkan data.","Jika muncul error library belum tersedia, ikuti petunjuk instalasi yang diberikan guru di Google Colab."],
+["Membaca dataset","Membaca file CSV yang menjadi sumber pengelompokan siswa.","df = pd.read_csv('contoh.csv')\\ndisplay(df.head())","read_csv() membaca dataset. Variabel df menyimpan tabel yang akan digunakan dalam clustering.","Dokumen K-Means menggunakan contoh.csv. Pastikan file ini memang berisi kolom yang akan dipakai."],
+["Memilih atribut (features)","Menentukan dua kolom yang menjadi masukan model K-Means.","X = df[['study_hours_per_week', 'final_score']]","X adalah variabel yang menyimpan fitur atau atribut input. Di sini setiap siswa direpresentasikan oleh jam belajar per minggu dan nilai akhir.","K-Means hanya memproses kolom yang dimasukkan ke X. student_id tidak digunakan sebagai fitur dalam contoh."],
+["Membuat model K-Means","Menyiapkan model yang diminta membentuk tiga kelompok.","kmeans = KMeans(n_clusters=3, random_state=42)","n_clusters=3 meminta algoritma membentuk tiga cluster. random_state=42 menetapkan patokan inisialisasi acak agar hasil dapat konsisten saat kode dijalankan pada kondisi data dan lingkungan yang sama.","Angka 42 bukan jumlah cluster. Jumlah cluster ditentukan oleh n_clusters."],
+["Melatih model dengan fit()","Menjalankan proses belajar pola dan pembentukan cluster berdasarkan data X.","kmeans.fit(X)","fit() melatih model. Secara konsep K-Means memilih centroid awal, menghitung jarak data ke centroid, menempatkan data ke kelompok terdekat, memperbarui centroid, lalu mengulang sampai proses konvergen.","Ini adalah tahap utama pemodelan. Pastikan X berisi data numerik dan tidak memiliki nilai kosong."],
+["Menambahkan label cluster","Menambahkan hasil kelompok model ke dalam DataFrame sebagai kolom baru.","df['Cluster'] = kmeans.labels_","kmeans.labels_ berisi label cluster untuk setiap baris data. Kolom baru bernama Cluster menyimpan label tersebut.","Label 0, 1, dan 2 adalah penanda kelompok, bukan urutan ranking."],
+["Menampilkan hasil dan jumlah anggota","Melihat data yang sudah memiliki label cluster dan menghitung anggota setiap kelompok.","display(df.head())\\nprint(df['Cluster'].value_counts())","value_counts() menghitung berapa banyak baris yang masuk ke setiap label cluster.","Jumlah anggota seluruh cluster jika dijumlahkan harus sama dengan jumlah baris yang berhasil digunakan model."],
+["Menampilkan centroid","Melihat titik pusat setiap cluster berdasarkan fitur yang digunakan.","print(kmeans.cluster_centers_)","cluster_centers_ menampilkan koordinat centroid. Urutan kolom mengikuti urutan fitur dalam X: study_hours_per_week lebih dulu, lalu final_score.","Contoh centroid [9, 90] berarti pusat cluster berada pada jam belajar rata-rata 9 dan nilai rata-rata 90."],
+["Membuat scatter plot","Menampilkan setiap siswa sebagai titik pada grafik dan memberi warna sesuai cluster.","plt.figure(figsize=(8,6))\\nplt.scatter(X['study_hours_per_week'], X['final_score'], c=df['Cluster'])\\nplt.xlabel('Study Hours Per Week')\\nplt.ylabel('Final Score')\\nplt.title('Hasil Clustering Siswa')\\nplt.show()","figure() membuat area grafik. scatter() membuat grafik titik. Fitur jam belajar menjadi sumbu X, nilai akhir menjadi sumbu Y, dan c=df['Cluster'] memberi warna menurut label cluster. xlabel(), ylabel(), title() memberi keterangan, show() menampilkan grafik.","Setiap titik mewakili satu siswa. Titik yang warnanya sama berada dalam cluster yang sama. Titik yang berdekatan cenderung memiliki karakteristik yang mirip."]
+];
+function render(data,target,start){let root=document.getElementById(target);data.forEach((s,i)=>{let n=start+i,el=document.createElement('details');el.className='step';el.innerHTML=`<summary><span class="tag">Langkah ${n}</span> ${s[0]} <span style="float:right;font-size:.78rem;font-weight:500;color:#64748b"><input type="checkbox" class="done" data-n="${n}" onclick="event.stopPropagation()"> Selesai</span></summary><div class="stepbody"><h3>Tujuan</h3><p>${s[1]}</p><div class="codehead"><b>Kode Python</b><button class="copy" onclick="copyCode('code${n}',this)">Salin kode</button></div><pre id="code${n}">${s[2].replaceAll('<','&lt;').replaceAll('>','&gt;')}</pre><h3>Penjelasan</h3><p>${s[3]}</p><div class="note"><b>Yang perlu diamati:</b> ${s[4]}</div><div class="checkrow"><input type="checkbox" class="done" data-n="${n}"><label>Saya sudah menjalankan dan memahami langkah ini.</label></div></div>`;root.appendChild(el)})}
+render(trans,'transformSteps',1);render(km,'kmeansSteps',7);
+function progress(){let n=document.querySelectorAll('.done:checked').length;document.getElementById('bar').style.width=(n/15*100)+'%';document.getElementById('progressText').textContent=n+' dari 15 langkah selesai'}
+document.addEventListener('change',e=>{if(e.target.classList.contains('done')){let n=e.target.dataset.n;document.querySelectorAll('.done[data-n="'+n+'"]').forEach(x=>x.checked=e.target.checked);progress()}});
+function copyCode(id,b){navigator.clipboard.writeText(document.getElementById(id).innerText).then(()=>{let t=b.textContent;b.textContent='Tersalin';setTimeout(()=>b.textContent=t,1200)}).catch(()=>alert('Silakan salin kode secara manual.'))}
+const qs=[
+["Apa tujuan Data Transformation pada materi ini?",["Menghapus seluruh data","Mengubah representasi data agar siap diproses","Membuat grafik saja","Mengurutkan siswa berdasarkan nama"],1,"Transformasi mengubah representasi kategori menjadi angka agar dapat diproses algoritma."],
+["Dalam mapping gender pada materi, Male diubah menjadi...",["0","1","2","3"],1,"Male dipetakan menjadi 1."],
+["Dalam mapping parent_education, Bachelor diubah menjadi...",["0","1","2","3"],1,"Bachelor dipetakan menjadi 1."],
+["Apa hasil mapping extracurricular_participation = Yes?",["0","1","2","NaN"],1,"Yes dipetakan menjadi 1, sedangkan No menjadi 0."],
+["Library apa yang digunakan untuk membuat grafik?",["Pandas","Matplotlib","Scikit-Learn","KMeans"],1,"Matplotlib.pyplot dipanggil dengan nama singkat plt."],
+["Apa arti n_clusters=3?",["Memakai tiga kolom","Membuat tiga kelompok","Memakai tiga file","Mengulang tiga kali saja"],1,"n_clusters menentukan jumlah cluster yang diminta."],
+["Apa fungsi random_state=42?",["Menentukan jumlah cluster","Menentukan nama file","Membuat inisialisasi acak konsisten","Menentukan warna grafik"],2,"random_state menjadi patokan agar inisialisasi acak dapat direproduksi."],
+["Apa fungsi kmeans.fit(X)?",["Menghapus data kosong","Melatih model menggunakan fitur X","Menampilkan grafik","Mengganti nama kolom"],1,"fit(X) menjalankan proses pembelajaran model pada data fitur."],
+["Apa isi kmeans.labels_?",["Nama siswa","Nilai rata-rata","Label cluster untuk tiap baris","Titik koordinat grafik"],2,"labels_ berisi label kelompok hasil clustering untuk setiap data."],
+["Apa fungsi value_counts() pada kolom Cluster?",["Menghitung anggota tiap cluster","Menghitung centroid","Menghapus cluster","Mengubah label menjadi teks"],0,"value_counts() menghitung banyaknya data pada setiap label."],
+["Apa yang dimaksud centroid?",["Nilai tertinggi di dataset","Titik pusat cluster","Nama algoritma","Jumlah baris"],1,"Centroid merupakan pusat kelompok yang dihitung dari rata-rata fitur anggota cluster."],
+["Dalam scatter plot materi, sumbu X menunjukkan...",["Nilai akhir","Nomor cluster","Jam belajar per minggu","Nama siswa"],2,"study_hours_per_week ditempatkan pada sumbu horizontal."],
+["Dalam scatter plot materi, sumbu Y menunjukkan...",["Nilai akhir","Jam belajar","student_id","Jumlah cluster"],0,"final_score ditempatkan pada sumbu vertikal."],
+["Apa makna titik yang memiliki warna sama pada grafik?",["Nilainya selalu sama","Berada dalam cluster yang sama","Pasti siswa terbaik","Datanya duplikat"],1,"Warna menunjukkan label cluster yang diberikan kepada titik."],
+["Apakah Cluster 0 selalu lebih baik daripada Cluster 1?",["Ya, karena angkanya lebih kecil","Ya, karena dibuat lebih dahulu","Tidak, angka cluster hanya label kelompok","Hanya jika jumlah anggotanya banyak"],2,"Nomor cluster bukan peringkat. Interpretasi harus melihat karakteristik anggota dan centroid."]
+];
+const quiz=document.getElementById('quiz');qs.forEach((q,i)=>{let d=document.createElement('div');d.className='quizq';d.innerHTML=`<b>${i+1}. ${q[0]}</b>`+q[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${a}</label>`).join('')+`<div class="feedback" id="fb${i}"></div>`;quiz.appendChild(d)});
+function checkQuiz(){let score=0,answered=0;qs.forEach((q,i)=>{let v=document.querySelector('input[name="q'+i+'"]:checked'),f=document.getElementById('fb'+i);if(!v){f.style.color='#b45309';f.textContent='Belum dijawab.';return}answered++;if(+v.value===q[2]){score++;f.style.color='#15803d';f.textContent='Benar. '+q[3]}else{f.style.color='#b91c1c';f.textContent='Belum tepat. '+q[3]}});document.getElementById('score').textContent='Skor: '+score+' dari 15 benar. Dijawab: '+answered+' dari 15.'}
+function resetQuiz(){document.querySelectorAll('#quiz input').forEach(x=>x.checked=false);document.querySelectorAll('.feedback').forEach(x=>x.textContent='');document.getElementById('score').textContent=''}
+function copyReport(){let labels=['Nama file dataset','Kolom yang ditransformasikan','Contoh perubahan kategori','Atribut K-Means','Jumlah cluster','Jumlah anggota tiap cluster','Koordinat centroid','Pola grafik'];let vals=Array.from({length:8},(_,i)=>document.getElementById('r'+(i+1)).value||'(belum diisi)');let t='LAPORAN PRAKTIKUM DATA TRANSFORMATION DAN K-MEANS\\n'+labels.map((x,i)=>x+': '+vals[i]).join('\\n')+'\\n\\nKesimpulan:\\n'+(document.getElementById('conclusion').value||'(belum diisi)')+'\\n\\nRefleksi:\\n'+(document.getElementById('reflection').value||'(belum diisi)');navigator.clipboard.writeText(t).then(()=>alert('Laporan berhasil disalin.')).catch(()=>alert(t))}
+const points=[{n:'A',x:2,y:50,c:2},{n:'B',x:3,y:55,c:2},{n:'C',x:5,y:70,c:1},{n:'D',x:8,y:90,c:0},{n:'E',x:9,y:95,c:0}];
+function drawDemo(){let k=+document.getElementById('kValue').value;document.getElementById('kLabel').textContent=k;let cv=document.getElementById('plot'),ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);let L=65,R=25,T=25,B=55,W=cv.width-L-R,H=cv.height-T-B;let sx=x=>L+(x/11)*W,sy=y=>T+H-(y/105)*H;
+ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;for(let x=0;x<=10;x+=2){let px=sx(x);ctx.beginPath();ctx.moveTo(px,T);ctx.lineTo(px,T+H);ctx.stroke();ctx.fillStyle='#475569';ctx.fillText(x,px-4,T+H+20)}for(let y=0;y<=100;y+=20){let py=sy(y);ctx.beginPath();ctx.moveTo(L,py);ctx.lineTo(L+W,py);ctx.stroke();ctx.fillStyle='#475569';ctx.fillText(y,25,py+4)}
+ctx.fillStyle='#172554';ctx.font='14px Arial';ctx.fillText('Jam belajar per minggu',L+W/2-65,cv.height-12);ctx.save();ctx.translate(16,T+H/2+35);ctx.rotate(-Math.PI/2);ctx.fillText('Nilai akhir',0,0);ctx.restore();
+let colors=['#2563eb','#16a34a','#d97706'];points.forEach(p=>{let c=k===3?p.c:(p.x<=3?0:(p.x<=5?1:0));ctx.beginPath();ctx.arc(sx(p.x),sy(p.y),8,0,Math.PI*2);ctx.fillStyle=colors[c];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#172033';ctx.font='bold 13px Arial';ctx.fillText(p.n,sx(p.x)+10,sy(p.y)-8)});
+document.getElementById('demoText').textContent=k===3?'Ilustrasi tiga cluster: A dan B, C, serta D dan E. Ini hanya contoh pengelompokan untuk membantu memahami konsep.':'Mode dua cluster pada ilustrasi: titik-titik dibagi menjadi dua kelompok sederhana untuk memperlihatkan bahwa jumlah K memengaruhi jumlah kelompok.'}
+document.getElementById('kValue').addEventListener('input',drawDemo);drawDemo();
+</script></body></html>
